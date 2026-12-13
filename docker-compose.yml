@@ -1,0 +1,16 @@
+services:
+  jellypi-tv:
+    build: .
+    container_name: jellypi-tv
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8090}:8090"
+    environment:
+      - PORT=8090
+      - DATA_DIR=/app/data
+      - TZ=${TZ:-America/New_York}
+      # Optional: public URL the Raspberry Pi uses to reach this container
+      # (auto-detected from request host if left blank)
+      - PUBLIC_URL=${PUBLIC_URL:-}
+    volumes:
+      - ./data:/app/data

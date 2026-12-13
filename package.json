@@ -1,0 +1,13 @@
+{
+  "name": "jellypi-tv",
+  "version": "1.0.0",
+  "description": "Multi-server Jellyfin & IPTV Docker hub with Raspberry Pi HDMI output",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}

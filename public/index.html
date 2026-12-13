@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>JellyPi TV — Remote &amp; Hub</title>
+  <link rel="stylesheet" href="/css/remote.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">JP</div>
+      <div>
+        <h1>JellyPi TV</h1>
+        <span class="subtitle">Multi-Jellyfin &amp; IPTV Hub</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="pi-pill" id="piStatusPill">
+        <span class="dot offline" id="piDot"></span>
+        <select id="piSelect" class="pi-select" aria-label="Target Raspberry Pi">
+          <option value="">No Pi Connected</option>
+        </select>
+      </div>
+      <select id="serverFilter" class="server-filter" aria-label="Filter by Jellyfin Server">
+        <option value="all">All Servers</option>
+      </select>
+      <a href="/tv" target="_blank" class="btn btn-ghost btn-sm" title="Open 10-Foot TV UI">TV UI</a>
+      <button id="openVideoBtnTop" class="btn btn-ghost btn-sm" title="Video Aspect, Zoom &amp; Stretch">Aspect</button>
+      <button id="openDpadBtn" class="btn btn-ghost btn-sm" title="TV D-Pad &amp; CEC Remote">Remote</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs">
+    <button class="tab active" data-tab="livetv">Live TV / IPTV</button>
+    <button class="tab" data-tab="continue">Continue</button>
+    <button class="tab" data-tab="movies">Movies</button>
+    <button class="tab" data-tab="shows">TV Shows</button>
+    <button class="tab" data-tab="search">Search</button>
+    <button class="tab" data-tab="setup">Servers &amp; Pi</button>
+  </nav>
+
+  <main class="content">
+    <!-- Live TV Tab -->
+    <section class="panel active" id="panel-livetv">
+      <div class="panel-header">
+        <h2>Live TV &amp; IPTV Guide</h2>
+        <div class="panel-controls">
+          <select id="channelGroupFilter" class="input input-sm">
+            <option value="all">All Categories</option>
+          </select>
+          <input type="search" id="channelSearch" class="input" placeholder="Filter channels or programs..." />
+          <button class="btn btn-secondary btn-sm" id="refreshChannelsBtn">Refresh</button>
+        </div>
+      </div>
+      <div id="channelList" class="channel-grid"></div>
+    </section>
+
+    <!-- Continue Watching Tab -->
+    <section class="panel" id="panel-continue">
+      <div class="panel-header">
+        <h2>Continue Watching</h2>
+        <button class="btn btn-secondary btn-sm" id="refreshContinueBtn">Refresh</button>
+      </div>
+      <div id="continueGrid" class="media-grid"></div>
+    </section>
+
+    <!-- Movies Tab -->
+    <section class="panel" id="panel-movies">
+      <div class="panel-header">
+        <h2>Movies</h2>
+        <select id="movieSort" class="input input-sm">
+          <option value="DateCreated:Descending">Recently Added</option>
+          <option value="SortName:Ascending">A – Z</option>
+          <option value="CommunityRating:Descending">Top Rated</option>
+          <option value="PremiereDate:Descending">Newest Releases</option>
+        </select>
+      </div>
+      <div id="moviesGrid" class="media-grid"></div>
+    </section>
+
+    <!-- TV Shows Tab -->
+    <section class="panel" id="panel-shows">
+      <div class="panel-header">
+        <h2>TV Shows</h2>
+        <select id="showSort" class="input input-sm">
+          <option value="DateCreated:Descending">Recently Added</option>
+          <option value="SortName:Ascending">A – Z</option>
+          <option value="CommunityRating:Descending">Top Rated</option>
+        </select>
+      </div>
+      <div id="showsGrid" class="media-grid"></div>
+    </section>
+
+    <!-- Search Tab -->
+    <section class="panel" id="panel-search">
+      <div class="panel-header">
+        <h2>Search Across All Servers</h2>
+      </div>
+      <form id="searchForm" class="search-bar">
+        <input type="search" id="globalSearchInput" class="input" placeholder="Search movies, shows, episodes..." />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+      <div id="searchResults" class="media-grid"></div>
+    </section>
+
+    <!-- Servers & Pi Setup Tab -->
+    <section class="panel" id="panel-setup">
+      <div class="setup-grid">
+        <div class="card">
+          <h3>Connected Jellyfin Servers</h3>
+          <p class="muted">Add as many Jellyfin servers as you like. Live TV / IPTV is automatically detected from whichever server hosts it.</p>
+          <div id="serverList" class="server-list"></div>
+
+          <hr class="divider" />
+          <h4>Add Jellyfin Server</h4>
+          <form id="addServerForm" class="form-stack">
+            <label>
+              <span>Server URL</span>
+              <input type="url" id="srvUrl" class="input" placeholder="http://192.168.1.20:8096" required />
+            </label>
+            <label>
+              <span>Display Name (optional)</span>
+              <input type="text" id="srvName" class="input" placeholder="Home Jellyfin / IPTV Server" />
+            </label>
+            <div class="auth-toggle">
+              <button type="button" class="chip active" data-auth="password">Username &amp; Password</button>
+              <button type="button" class="chip" data-auth="apikey">API Key</button>
+            </div>
+            <div id="authPasswordFields" class="form-row">
+              <label>
+                <span>Username</span>
+                <input type="text" id="srvUser" class="input" placeholder="username" />
+              </label>
+              <label>
+                <span>Password</span>
+                <input type="password" id="srvPass" class="input" placeholder="password" />
+              </label>
+            </div>
+            <div id="authApiKeyFields" class="form-row hidden">
+              <label>
+                <span>API Key</span>
+                <input type="text" id="srvApiKey" class="input" placeholder="Jellyfin Dashboard -> API Keys" />
+              </label>
+              <label>
+                <span>User ID (optional)</span>
+                <input type="text" id="srvUserId" class="input" placeholder="Auto-detected if blank" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="testServerBtn" class="btn btn-secondary">Test Connection</button>
+              <button type="submit" class="btn btn-primary">Add Server</button>
+            </div>
+            <div id="serverFormMsg" class="form-msg"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Direct IPTV Sources (Xtream Codes &amp; M3U)</h3>
+          <p class="muted">Add Xtream Codes logins or M3U / M3U8 playlists (with optional XMLTV EPG). Channels appear alongside Jellyfin Live TV.</p>
+          <div id="iptvSourceList" class="server-list"></div>
+
+          <hr class="divider" />
+          <h4>Add IPTV Source</h4>
+          <form id="addIptvForm" class="form-stack">
+            <div class="auth-toggle" id="iptvTypeToggle">
+              <button type="button" class="chip active" data-iptv-type="xtream">Xtream Codes</button>
+              <button type="button" class="chip" data-iptv-type="m3u">M3U Playlist</button>
+            </div>
+            <label>
+              <span>Display Name</span>
+              <input type="text" id="iptvName" class="input" placeholder="My IPTV Provider" required />
+            </label>
+            <div id="iptvXtreamFields" class="form-stack">
+              <label>
+                <span>Xtream Server URL</span>
+                <input type="url" id="xtreamUrl" class="input" placeholder="http://provider.example.com:8080" />
+              </label>
+              <div class="form-row">
+                <label>
+                  <span>Username</span>
+                  <input type="text" id="xtreamUser" class="input" placeholder="username" />
+                </label>
+                <label>
+                  <span>Password</span>
+                  <input type="password" id="xtreamPass" class="input" placeholder="password" />
+                </label>
+              </div>
+              <label>
+                <span>Stream Format</span>
+                <select id="xtreamFormat" class="input">
+                  <option value="ts">MPEG-TS (.ts) — Recommended for mpv</option>
+                  <option value="m3u8">HLS (.m3u8)</option>
+                </select>
+              </label>
+            </div>
+            <div id="iptvM3uFields" class="form-stack hidden">
+              <label>
+                <span>M3U / M3U8 Playlist URL</span>
+                <input type="url" id="m3uUrl" class="input" placeholder="http://example.com/playlist.m3u" />
+              </label>
+              <label>
+                <span>XMLTV EPG URL (optional)</span>
+                <input type="url" id="m3uEpgUrl" class="input" placeholder="http://example.com/epg.xml" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="testIptvBtn" class="btn btn-secondary">Test Source</button>
+              <button type="submit" class="btn btn-primary">Add IPTV Source</button>
+            </div>
+            <div id="iptvFormMsg" class="form-msg"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Raspberry Pi 4 / 5 HDMI Output Setup</h3>
+          <p class="muted">Run this single command on your Raspberry Pi (Raspberry Pi OS 64-bit) to install <code>mpv</code>, HDMI-CEC, the WebSocket player agent, and optional 10-foot TV kiosk:</p>
+          <div class="code-box">
+            <code id="piInstallCmd">Loading...</code>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyInstallBtn">Copy</button>
+          </div>
+          <div class="pi-status-box" id="piDetailBox">
+            <h4>Connected Raspberry Pis</h4>
+            <div id="piDevicesList" class="muted">No Raspberry Pi connected yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Bottom Player & Remote Control Bar -->
+  <footer class="player-bar" id="playerBar">
+    <div class="now-playing">
+      <img id="npThumb" class="np-thumb hidden" alt="" />
+      <div class="np-info">
+        <div class="np-title" id="npTitle">Nothing playing on Raspberry Pi</div>
+        <div class="np-sub" id="npSub">Pick a Live TV channel, movie, or show above</div>
+      </div>
+    </div>
+
+    <div class="transport">
+      <div class="transport-buttons">
+        <button class="icon-btn" id="btnChDown" title="Previous Channel">CH-</button>
+        <button class="icon-btn" id="btnRew" title="Rewind 15s">-15s</button>
+        <button class="icon-btn primary" id="btnPlayPause" title="Play / Pause">Play</button>
+        <button class="icon-btn" id="btnFwd" title="Forward 15s">+15s</button>
+        <button class="icon-btn danger" id="btnStop" title="Stop">Stop</button>
+        <button class="icon-btn" id="btnChUp" title="Next Channel">CH+</button>
+      </div>
+      <div class="seek-row">
+        <span id="timePos">0:00</span>
+        <input type="range" id="seekSlider" min="0" max="100" value="0" />
+        <span id="timeDur">0:00</span>
+      </div>
+    </div>
+
+    <div class="audio-controls">
+      <button class="icon-btn" id="openVideoBtnBar" title="Video Aspect, Zoom, Stretch &amp; Squeeze">Aspect</button>
+      <select id="audioTrackSelect" class="input input-xs hidden" title="Audio Track"></select>
+      <select id="subTrackSelect" class="input input-xs hidden" title="Subtitles"></select>
+      <button class="icon-btn" id="btnMute" title="Mute">Vol</button>
+      <input type="range" id="volumeSlider" min="0" max="150" value="100" class="vol-slider" />
+    </div>
+  </footer>
+
+  <!-- TV Show Seasons / Episodes Modal -->
+  <div class="modal hidden" id="showModal">
+    <div class="modal-backdrop" data-close="showModal"></div>
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="showModalTitle">Series</h3>
+          <span class="muted" id="showModalServer"></span>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-close="showModal">Close</button>
+      </div>
+      <div class="season-bar" id="seasonTabs"></div>
+      <div class="episode-list" id="episodeList"></div>
+    </div>
+  </div>
+
+  <!-- Video Aspect, Zoom, Stretch & Squeeze Modal -->
+  <div class="modal hidden" id="videoModal">
+    <div class="modal-backdrop" data-close="videoModal"></div>
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3>Video Aspect, Zoom &amp; Stretch</h3>
+        <button class="btn btn-ghost btn-sm" data-close="videoModal">Close</button>
+      </div>
+
+      <div class="video-presets">
+        <button class="btn btn-primary btn-sm" data-video-preset="reset">Auto / Reset</button>
+        <button class="btn btn-secondary btn-sm" data-video-preset="crop">Crop to Fill</button>
+        <button class="btn btn-secondary btn-sm" data-video-preset="stretch">Stretch to Fit</button>
+        <button class="btn btn-secondary btn-sm" data-video-preset="4:3">Force 4:3</button>
+        <button class="btn btn-secondary btn-sm" data-video-preset="16:9">Force 16:9</button>
+      </div>
+
+      <div class="video-control-grid">
+        <div class="vc-row">
+          <div class="vc-label"><span>Aspect Ratio Override</span><strong id="valAspect">Auto</strong></div>
+          <select id="vcAspect" class="input input-sm">
+            <option value="-1">Auto (Original)</option>
+            <option value="4:3">4:3 (Standard / Squeeze)</option>
+            <option value="16:9">16:9 (Widescreen)</option>
+            <option value="16:10">16:10</option>
+            <option value="2.35:1">2.35:1 (Cinema)</option>
+          </select>
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Color Mode</span><strong id="valBw">Color</strong></div>
+          <div class="auth-toggle">
+            <button type="button" class="chip active" id="vcColor">Color</button>
+            <button type="button" class="chip" id="vcBw">Black &amp; White</button>
+          </div>
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Fill Mode</span><strong id="valKeepAspect">Preserve Aspect</strong></div>
+          <div class="auth-toggle">
+            <button type="button" class="chip active" id="vcKeepYes">Preserve Aspect</button>
+            <button type="button" class="chip" id="vcKeepNo">Stretch to Edges</button>
+          </div>
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Zoom</span><strong id="valZoom">0.00</strong></div>
+          <div class="vc-slider-row">
+            <button type="button" class="icon-btn" id="vcZoomOut">-</button>
+            <input type="range" id="vcZoom" min="-0.5" max="1.0" step="0.05" value="0" />
+            <button type="button" class="icon-btn" id="vcZoomIn">+</button>
+          </div>
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Pan-Scan / Crop to Fill</span><strong id="valPanscan">0%</strong></div>
+          <input type="range" id="vcPanscan" min="0" max="1" step="0.05" value="0" />
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Horizontal Stretch / Squeeze (X)</span><strong id="valScaleX">1.00×</strong></div>
+          <input type="range" id="vcScaleX" min="0.5" max="1.5" step="0.02" value="1" />
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Vertical Stretch / Squeeze (Y)</span><strong id="valScaleY">1.00×</strong></div>
+          <input type="range" id="vcScaleY" min="0.5" max="1.5" step="0.02" value="1" />
+        </div>
+
+        <div class="vc-row">
+          <div class="vc-label"><span>Audio Sync Delay</span><strong id="valAudioDelay">0 ms</strong></div>
+          <div class="vc-slider-row">
+            <button type="button" class="icon-btn" id="vcDelayMinus">-50ms</button>
+            <input type="range" id="vcAudioDelay" min="-1.5" max="1.5" step="0.05" value="0" />
+            <button type="button" class="icon-btn" id="vcDelayPlus">+50ms</button>
+            <button type="button" class="icon-btn" id="vcDelayZero">0</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone D-Pad & HDMI-CEC Remote Modal -->
+  <div class="modal hidden" id="dpadModal">
+    <div class="modal-backdrop" data-close="dpadModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>TV Remote &amp; CEC</h3>
+        <button class="btn btn-ghost btn-sm" data-close="dpadModal">Close</button>
+      </div>
+      <div class="cec-row">
+        <button class="btn btn-secondary btn-sm" data-cec="on">TV Power On</button>
+        <button class="btn btn-secondary btn-sm" data-cec="standby">TV Standby</button>
+      </div>
+      <div class="dpad">
+        <button class="dpad-btn up" data-nav="up">▲</button>
+        <button class="dpad-btn left" data-nav="left">◀</button>
+        <button class="dpad-btn ok" data-nav="enter">OK</button>
+        <button class="dpad-btn right" data-nav="right">▶</button>
+        <button class="dpad-btn down" data-nav="down">▼</button>
+      </div>
+      <div class="cec-row">
+        <button class="btn btn-ghost btn-sm" data-nav="back">Back</button>
+        <button class="btn btn-ghost btn-sm" data-nav="home">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/js/remote.js"></script>
+</body>
+</html>

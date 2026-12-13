@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JellyPi TV — 10-Foot Interface</title>
+  <link rel="stylesheet" href="/css/tv.css" />
+</head>
+<body>
+  <div class="tv-shell">
+    <aside class="tv-rail" id="tvRail">
+      <div class="tv-brand">
+        <div class="tv-logo">JP</div>
+        <span>JellyPi TV</span>
+      </div>
+      <nav class="rail-items">
+        <button class="rail-btn focused active" data-section="livetv">Live TV</button>
+        <button class="rail-btn" data-section="continue">Continue</button>
+        <button class="rail-btn" data-section="movies">Movies</button>
+        <button class="rail-btn" data-section="shows">TV Shows</button>
+      </nav>
+      <div class="rail-footer">
+        <div class="pi-indicator">
+          <span class="dot offline" id="tvPiDot"></span>
+          <span id="tvPiName">Waiting for Pi...</span>
+        </div>
+        <div class="hint">Arrows / CEC · OK · Back</div>
+      </div>
+    </aside>
+
+    <main class="tv-main">
+      <header class="tv-header">
+        <div>
+          <h1 id="tvSectionTitle">Live TV / IPTV</h1>
+          <div class="tv-subtitle" id="tvSectionSub">Select a channel to watch on HDMI</div>
+        </div>
+        <div class="tv-clock" id="tvClock">--:--</div>
+      </header>
+
+      <div class="tv-stage" id="tvStage"></div>
+
+      <footer class="tv-now-playing hidden" id="tvNowPlaying">
+        <div class="tv-np-badge" id="tvNpStatus">PLAYING</div>
+        <div class="tv-np-text">
+          <div class="tv-np-title" id="tvNpTitle"></div>
+          <div class="tv-np-sub" id="tvNpSub"></div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/js/tv.js"></script>
+</body>
+</html>

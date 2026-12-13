@@ -1,0 +1,167 @@
+:root {
+  --bg: #070a10;
+  --rail: #0d121c;
+  --card: #151c29;
+  --border: #243045;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --success: #34d399;
+  --danger: #f87171;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at top right, #111b2e 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+.tv-shell {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  height: 100vh;
+}
+
+.tv-rail {
+  background: var(--rail);
+  border-right: 1px solid var(--border);
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tv-brand {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 1.5rem; font-weight: 800; margin-bottom: 36px;
+}
+.tv-logo {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  color: #06101d; display: grid; place-items: center; font-weight: 900;
+}
+
+.rail-items { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.rail-btn {
+  text-align: left; background: transparent; border: 2px solid transparent;
+  color: var(--muted); font-size: 1.35rem; font-weight: 700;
+  padding: 16px 20px; border-radius: 14px; cursor: pointer;
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+.rail-btn.active { color: var(--text); background: rgba(56, 189, 248, 0.12); }
+.rail-btn.focused {
+  background: var(--accent); color: #05111f;
+  border-color: #fff; transform: scale(1.03);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+.rail-footer { display: flex; flex-direction: column; gap: 8px; }
+.pi-indicator { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: var(--muted); }
+.dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot.online { background: var(--success); box-shadow: 0 0 10px var(--success); }
+.dot.offline { background: var(--danger); }
+.hint { font-size: 0.85rem; color: #64748b; }
+
+.tv-main {
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  padding: 28px 36px 20px;
+}
+
+.tv-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 22px; flex-shrink: 0;
+}
+.tv-header h1 { margin: 0; font-size: 2.1rem; }
+.tv-subtitle { color: var(--muted); font-size: 1.05rem; margin-top: 4px; }
+.tv-clock { font-size: 1.9rem; font-weight: 700; color: var(--accent); }
+
+.tv-stage {
+  flex: 1; overflow-y: auto; padding: 8px 6px 28px;
+  scrollbar-width: none;
+}
+.tv-stage::-webkit-scrollbar { display: none; }
+
+/* Live TV 3-column grid */
+.tv-channel-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+}
+.tv-channel-card {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--card); border: 3px solid var(--border);
+  border-radius: 16px; padding: 18px; cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.tv-channel-card.focused {
+  border-color: var(--accent);
+  transform: scale(1.03);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.4);
+  background: #1c273b;
+}
+.tv-ch-logo {
+  width: 72px; height: 72px; border-radius: 12px; background: #0d121c;
+  object-fit: contain; padding: 6px; flex-shrink: 0;
+}
+.tv-ch-logo.placeholder { display: grid; place-items: center; font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+.tv-ch-meta { min-width: 0; flex: 1; }
+.tv-ch-name { font-size: 1.25rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-ch-prog { font-size: 1.02rem; color: #cbd5e1; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-ch-srv { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+
+/* Poster Grid (5 columns) */
+.tv-poster-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;
+}
+.tv-poster-card {
+  background: var(--card); border: 3px solid var(--border);
+  border-radius: 16px; overflow: hidden; cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.tv-poster-card.focused {
+  border-color: var(--accent);
+  transform: scale(1.04);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.45);
+}
+.tv-poster-img { aspect-ratio: 2/3; background: #0d121c; position: relative; }
+.tv-poster-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-poster-fallback { width: 100%; height: 100%; display: grid; place-items: center; padding: 14px; text-align: center; font-size: 1.1rem; color: var(--muted); }
+.tv-srv-pill {
+  position: absolute; top: 10px; left: 10px;
+  background: rgba(7, 10, 16, 0.85); color: var(--accent);
+  padding: 4px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+}
+.tv-poster-body { padding: 12px 14px; }
+.tv-poster-title { font-size: 1.08rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-poster-sub { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+
+/* Episode List */
+.tv-ep-list { display: flex; flex-direction: column; gap: 12px; }
+.tv-ep-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--card); border: 3px solid var(--border);
+  border-radius: 14px; padding: 16px 20px; cursor: pointer;
+}
+.tv-ep-row.focused {
+  border-color: var(--accent); background: #1c273b; transform: scale(1.01);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+}
+
+.tv-empty {
+  padding: 48px; text-align: center; font-size: 1.3rem; color: var(--muted);
+  border: 2px dashed var(--border); border-radius: 16px;
+}
+
+.tv-now-playing {
+  margin-top: 12px; flex-shrink: 0;
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(21, 28, 41, 0.95); border: 2px solid var(--accent);
+  border-radius: 14px; padding: 14px 20px;
+}
+.tv-np-badge {
+  background: var(--accent); color: #05111f; font-weight: 900;
+  padding: 6px 12px; border-radius: 8px; font-size: 0.9rem;
+}
+.tv-np-title { font-size: 1.2rem; font-weight: 800; }
+.tv-np-sub { font-size: 0.95rem; color: var(--muted); }
+.hidden { display: none !important; }

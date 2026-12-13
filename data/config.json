@@ -1,0 +1,34 @@
+{
+  "deviceId": "jellypi-1aa8bb88464429ea",
+  "servers": [
+    {
+      "id": "srv-283a08425ddd",
+      "name": "Radio Geese TV",
+      "url": "http://192.168.0.10:8096",
+      "accessToken": "82c23cab0d7e4eaaa607d0218f17439b",
+      "userId": "af1549bd7e864b148c47bf0e355e3eca",
+      "username": "jellyfin",
+      "hasLiveTv": true,
+      "authType": "password",
+      "enabled": true,
+      "createdAt": "2026-12-13T15:57:24.113Z"
+    },
+    {
+      "id": "srv-0007b602b267",
+      "name": "Stream",
+      "url": "http://192.168.0.2:7000/jellyfin",
+      "accessToken": "c286ebc99d4686689ef9994b39e1da78992f3bf0ac86941bece17231cb5d313a",
+      "userId": "20dfb8578b9e201b923de78a9f7fcd2e",
+      "username": "StreamNZB",
+      "hasLiveTv": false,
+      "authType": "password",
+      "enabled": true,
+      "createdAt": "2026-12-13T15:57:46.600Z"
+    }
+  ],
+  "iptvSources": [],
+  "settings": {
+    "defaultPiId": null,
+    "autoReportProgress": true
+  }
+}
